@@ -129,10 +129,10 @@ jobs:
       total_cells: ${{ steps.plan.outputs.total_cells }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -208,10 +208,10 @@ jobs:
         shard: ${{ fromJson(needs.prepare-matrix.outputs.generate_shards_json) }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -267,7 +267,7 @@ jobs:
         # Upload even when the shard fails or times out so finished cells and session transcripts survive;
         # cells without generation.json are incomplete and skipped by the audit stage.
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: generated-cells-${{ matrix.shard.shardId }}
           path: |
@@ -294,10 +294,10 @@ jobs:
       WEB_UPLIFT_NO_SANDBOX: '1'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -310,7 +310,7 @@ jobs:
       - name: Download generated cells from this workflow run
         if: ${{ inputs.reuse_generation_run_id == '' }}
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ matrix.shard.artifactPattern }}
           path: runs/cells/
@@ -319,7 +319,7 @@ jobs:
       - name: Download generated cells from prior workflow run (${{ inputs.reuse_generation_run_id }})
         if: ${{ inputs.reuse_generation_run_id != '' }}
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.reuse_generation_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -340,7 +340,7 @@ jobs:
       - name: Download cells from prior audit-only run (${{ inputs.reuse_generation_run_id }})
         if: ${{ inputs.reuse_generation_run_id != '' && steps.check_prior_cells.outputs.found_cells == '0' }}
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.reuse_generation_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -513,7 +513,7 @@ jobs:
           '
 
       - name: Upload audited cell shard artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: audited-cells-${{ matrix.shard.shardId }}
           path: _shard_out/
@@ -529,10 +529,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -541,7 +541,7 @@ jobs:
 
       - name: Download all audited cell shards from this workflow run
         if: ${{ inputs.reuse_audit_run_id == '' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: audited-cells-*
           path: runs/
@@ -549,7 +549,7 @@ jobs:
 
       - name: Download all audited cell shards from prior workflow run (${{ inputs.reuse_audit_run_id }})
         if: ${{ inputs.reuse_audit_run_id != '' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.reuse_audit_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -601,7 +601,7 @@ jobs:
           npm run export
 
       - name: Upload static Studio report & raw scored artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-studio-report
           path: |
@@ -612,7 +612,7 @@ jobs:
 
       - name: Upload GitHub Pages artifact
         if: ${{ inputs.deploy_pages == true || inputs.deploy_pages == 'true' || github.event.inputs.deploy_pages == 'true' }}
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist-report
 
@@ -630,4 +630,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
