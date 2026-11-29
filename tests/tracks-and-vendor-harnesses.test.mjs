@@ -12,7 +12,7 @@ import {
 import { planWorkflowShards } from '../src/runner/shard-planner.mjs';
 import { loadModelRegistryConfig } from '../src/harness/model-registry.mjs';
 import { capturePiSystemPrompt, piSystemPromptModuleCandidates, wasCutOff, cutOffMessage } from '../src/harness/generate.mjs';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { anthropicCompatForModel, buildCleanRoomPiModelsConfig } from '../src/harness/pi-auth-bridge.mjs';
@@ -129,7 +129,7 @@ describe('System prompt module lookup', () => {
         mkdirSync(join(pkg, 'dist', 'bundle'), { recursive: true });
         writeFileSync(join(pkg, 'package.json'), '{}');
         writeFileSync(join(pkg, binRel), '');
-        assert.equal(piSystemPromptModuleCandidates(join(pkg, binRel))[0], join(pkg, 'dist', 'core', 'system-prompt.js'));
+        assert.equal(piSystemPromptModuleCandidates(join(pkg, binRel))[0], join(realpathSync(pkg), 'dist', 'core', 'system-prompt.js'));
       }
     } finally {
       rmSync(root, { recursive: true, force: true });
